@@ -11,7 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/vendor/lenis/lenis.css">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=7">
+<link rel="stylesheet" href="assets/css/site.css?v=8">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -38,16 +38,17 @@
 <li><strong>De los componentes al riesgo.</strong> El riesgo es la raíz cúbica de amenaza por exposición por vulnerabilidad. En este paso no hay pesos: los tres componentes cuentan igual.</li>
 </ol>
 <h2>De dónde salen los pesos</h2>
-<p>Los pesos oficiales salen de una encuesta con dos grupos. Los técnicos, como integrantes de los consejos locales de gestión del riesgo y personal de entidades públicas, comparan las variables por pares con el método de Saaty. La comunidad de las seis localidades del borde las ordena con preguntas sencillas. Los dos resultados se combinan.</p>
+<p>Los pesos oficiales salen de un sondeo con dos grupos. Los técnicos, como integrantes de los consejos locales de gestión del riesgo y personal de entidades públicas, comparan las variables por pares con el método de Saaty. La comunidad de las seis localidades del borde las ordena con preguntas sencillas. Los dos resultados se combinan.</p>
 <p>En las páginas para explorar puedes poner tus propios pesos. Eso no cambia el resultado oficial: sirve para ver qué zonas quedan en riesgo alto con casi cualquier combinación y cuáles dependen de lo que cada quien considera importante.</p>
 <h2>Algunas reglas del modelo</h2>
 <ul>
 <li>La exposición va de 0 a 5. Donde no hay nada expuesto vale 0, y entonces el riesgo también es 0.</li>
 <li>Los mapas se dividen en cinco clases de igual tamaño, de muy baja a muy alta, para poder compararlos entre sí.</li>
-<li>La pendiente y la densidad de construcciones aparecen en dos componentes porque cumplen dos papeles distintos. En los dos casos es la misma capa.</li>
+<li>La pendiente y la densidad de construcciones aparecen en dos componentes porque cumplen dos papeles distintos. En cada uno se califican según el papel que cumplen.</li>
+<li>En vulnerabilidad ninguna capa vale 0: donde no hay nada que evaluar, el valor es 1.</li>
 </ul>
-<h2>Sobre los datos de esta versión</h2>
-<p>Por ahora los mapas de las páginas para explorar usan datos de prueba sobre el contorno real del área de estudio. Se reemplazarán por las capas de la investigación cuando estén listas.</p>
+<h2>Sobre los datos de esta página</h2>
+<p>Las páginas para explorar usan las 50 capas de la investigación, pasadas a celdas de 20 m para que carguen rápido. Los mapas oficiales de la tesis se hicieron con celdas de 5 m, así que en los bordes puede haber pequeñas diferencias.</p>
 </div>
 </section>
 </main>
@@ -60,6 +61,6 @@
 <script src="assets/vendor/gsap/gsap.min.js"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis/lenis.min.js"></script>
-<script src="assets/js/comun.js?v=7"></script>
+<script src="assets/js/comun.js?v=8"></script>
 </body>
 </html>

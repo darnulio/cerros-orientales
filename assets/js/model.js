@@ -1,145 +1,75 @@
 /*
-  Modelo de riesgo en tres niveles.
+  Modelo de riesgo en tres niveles, con las capas reales de la tesis (celdas de 20 m).
   1. Variables a categorías: suma ponderada.
   2. Categorías a componentes: suma ponderada.
   3. Riesgo = (Amenaza × Exposición × Vulnerabilidad)^(1/3), sin pesos.
-
-  DATOS DE PRUEBA: las capas se generan aquí con patrones inventados sobre
-  el contorno real del área de estudio. Cuando estén las capas reales,
-  se reemplaza la función crearCapas() por la lectura de los rásteres.
+  Los pesos de cada grupo se normalizan para que sumen 1 (igual que en Weighted Sum de ArcGIS).
+  Datos: data/capas.json y data/capas.bin.gz, generados con herramientas/empacar.py.
 */
 (function () {
   const ESTRUCTURA = [
-    {
-      id: 'A', nombre: 'Amenaza', color: '#A8402C',
-      categorias: [
-        { id: 'veg', nombre: 'Vegetación y combustible', variables: [
-          ['tipo_comb', 'Tipo de combustible', 'bosque'],
-          ['carga_comb', 'Carga total de combustible', 'bosque'],
-          ['dur_comb', 'Duración del combustible', 'bosque'],
-          ['retamo', 'Retamo espinoso', 'borde'],
-          ['ndmi', 'Humedad de la vegetación (NDMI)', 'bosque_inv'] ] },
-        { id: 'clima', nombre: 'Clima', variables: [
-          ['precip', 'Precipitación', 'sur'],
-          ['temp', 'Temperatura', 'norte'],
-          ['rad', 'Radiación solar', 'norte'],
-          ['viento', 'Velocidad del viento', 'pendiente'],
-          ['humedad', 'Humedad', 'sur'] ] },
-        { id: 'relieve', nombre: 'Relieve', variables: [
-          ['pendiente', 'Pendiente', 'pendiente'],
-          ['orientacion', 'Orientación de ladera', 'parches'] ] },
-        { id: 'ignicion', nombre: 'Ignición antrópica de borde', variables: [
-          ['vias', 'Vías, caminos y senderos', 'borde'] ] },
-        { id: 'historico', nombre: 'Registro histórico', variables: [
-          ['kernel', 'Densidad de incendios (kernel)', 'borde'],
-          ['quemada', 'Área quemada', 'parches'] ] }
-      ]
-    },
-    {
-      id: 'E', nombre: 'Exposición', color: '#B8860B',
-      categorias: [
-        { id: 'poblacion', nombre: 'Población', variables: [
-          ['dens_pob', 'Densidad poblacional', 'ciudad'] ] },
-        { id: 'evac', nombre: 'Equipamientos de evacuación dependiente', variables: [
-          ['jardines', 'Jardines infantiles', 'ciudad'],
-          ['educativos', 'Centros educativos', 'ciudad'],
-          ['salud', 'Centros de salud', 'ciudad'],
-          ['geriatricos', 'Hogares geriátricos', 'ciudad'] ] },
-        { id: 'intermitente', nombre: 'Equipamientos de ocupación intermitente', variables: [
-          ['culto', 'Centros de culto', 'ciudad'],
-          ['salones', 'Salones comunales', 'borde'],
-          ['culturales', 'Centros culturales', 'ciudad'],
-          ['funcion_pub', 'Función pública', 'ciudad'] ] },
-        { id: 'bienes', nombre: 'Bienes e infraestructura vital', variables: [
-          ['tanques', 'Tanques de agua', 'borde'],
-          ['energia', 'Energía', 'ciudad'],
-          ['dens_const', 'Densidad de construcciones', 'ciudad'],
-          ['dist_veg', 'Distancia entre construcción y vegetación', 'borde'] ] }
-      ]
-    },
-    {
-      id: 'V', nombre: 'Vulnerabilidad de borde', color: '#2F6B4F',
-      categorias: [
-        { id: 'fisica', nombre: 'Fragilidad física del borde', variables: [
-          ['materialidad', 'Materialidad de construcciones', 'borde'],
-          ['vetustez', 'Vetustez de la construcción', 'sur'],
-          ['dens_const', 'Densidad de construcciones', 'ciudad'] ] },
-        { id: 'socio', nombre: 'Fragilidad socioeconómica del borde', variables: [
-          ['informales', 'Asentamientos y ocupaciones informales', 'borde'],
-          ['estrato', 'Estratificación', 'sur'],
-          ['legalizacion', 'Barrios en proceso de legalización', 'borde'],
-          ['ipm', 'Índice de pobreza multidimensional (IPM)', 'sur'],
-          ['sensible', 'Población sensible', 'ciudad'],
-          ['tmi', 'Tratamiento de Mejoramiento Integral', 'sur'],
-          ['franja', 'Franja de Adecuación', 'borde'] ] },
-        { id: 'respuesta', nombre: 'Capacidad de respuesta', variables: [
-          ['tiempo', 'Tiempo de respuesta', 'bosque'],
-          ['hidrantes', 'Hidrantes', 'bosque'],
-          ['hidrologia', 'Hidrología (fuentes de abastecimiento)', 'parches'] ] },
-        { id: 'acceso', nombre: 'Accesibilidad para la emergencia', variables: [
-          ['ancho_via', 'Ancho de vía', 'borde'],
-          ['calzada', 'Estado de la calzada', 'sur'],
-          ['callejones', 'Callejones cerrados', 'borde'],
-          ['andenes', 'Andenes', 'borde'],
-          ['pendiente', 'Pendiente', 'pendiente'] ] }
-      ]
-    }
+    { id: 'A', nombre: 'Amenaza', categorias: [
+      { id: 'veg', nombre: 'Vegetación y combustible', variables: [
+        ['A01', 'Tipo de combustible'], ['A02', 'Carga total de combustible'], ['A03', 'Duración del combustible'],
+        ['A04', 'Retamo espinoso'], ['A05', 'Humedad de la vegetación (NDMI)']] },
+      { id: 'clima', nombre: 'Clima', variables: [
+        ['A06', 'Precipitación'], ['A07', 'Temperatura'], ['A08', 'Radiación solar'], ['A09', 'Velocidad del viento'], ['A10', 'Humedad']] },
+      { id: 'relieve', nombre: 'Relieve', variables: [['A11', 'Pendiente'], ['A12', 'Orientación de ladera']] },
+      { id: 'ignicion', nombre: 'Ignición antrópica de borde', variables: [['A13', 'Vías, caminos y senderos'], ['A16', 'Cercanía a líneas eléctricas']] },
+      { id: 'historico', nombre: 'Registro histórico', variables: [['A14', 'Densidad de incendios'], ['A15', 'Área quemada']] }
+    ] },
+    { id: 'E', nombre: 'Exposición', categorias: [
+      { id: 'poblacion', nombre: 'Población', variables: [['E01', 'Densidad poblacional']] },
+      { id: 'evac', nombre: 'Equipamientos de evacuación dependiente', variables: [
+        ['E02', 'Jardines infantiles'], ['E03', 'Centros educativos'], ['E04', 'Centros de salud'], ['E05', 'Hogares geriátricos']] },
+      { id: 'intermitente', nombre: 'Equipamientos de ocupación intermitente', variables: [
+        ['E06', 'Centros de culto'], ['E07', 'Salones comunales'], ['E08', 'Centros culturales'], ['E09', 'Función pública']] },
+      { id: 'bienes', nombre: 'Bienes e infraestructura vital', variables: [
+        ['E10', 'Tanques de agua'], ['E11', 'Energía'], ['E12', 'Densidad de construcciones'],
+        ['E13', 'Distancia entre construcción y vegetación'], ['E14', 'Valor de los bienes'], ['E15', 'Bienes de interés cultural']] }
+    ] },
+    { id: 'V', nombre: 'Vulnerabilidad de borde', categorias: [
+      { id: 'fisica', nombre: 'Fragilidad física del borde', variables: [
+        ['V01', 'Materialidad de construcciones'], ['V02', 'Vetustez de la construcción'], ['V03', 'Densidad de construcciones']] },
+      { id: 'socio', nombre: 'Fragilidad socioeconómica del borde', variables: [
+        ['V04', 'Ocupaciones informales'], ['V05', 'Estratificación'], ['V06', 'Barrios en legalización'],
+        ['V07', 'Índice de pobreza multidimensional (IPM)'], ['V08', 'Población sensible'],
+        ['V09', 'Tratamiento de Mejoramiento Integral'], ['V10', 'Franja de Adecuación']] },
+      { id: 'respuesta', nombre: 'Capacidad de respuesta', variables: [
+        ['V11', 'Tiempo de respuesta'], ['V12', 'Hidrantes'], ['V13', 'Hidrología (fuentes de abastecimiento)'], ['V19', 'Sitios de resguardo']] },
+      { id: 'acceso', nombre: 'Accesibilidad para la emergencia', variables: [
+        ['V14', 'Ancho de vía'], ['V15', 'Estado de la calzada'], ['V16', 'Callejones cerrados'], ['V17', 'Andenes'], ['V18', 'Pendiente']] }
+    ] }
   ];
 
   let grid = null;
   const capas = {};
+  const NOMBRES = {};
+  ESTRUCTURA.forEach(c => c.categorias.forEach(k => k.variables.forEach(v => { NOMBRES[v[0]] = v[1]; })));
 
-  function b64(s) {
-    const bin = atob(s);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
+  async function descomprimir(resp) {
+    if (!('DecompressionStream' in window)) throw new Error('sin-descompresion');
+    const flujo = resp.body.pipeThrough(new DecompressionStream('gzip'));
+    return new Uint8Array(await new Response(flujo).arrayBuffer());
   }
 
-  function hash(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return (h >>> 0) / 4294967295;
-  }
-
-  function crearCapas() {
-    const { nx, ny } = grid;
-    const ids = new Set();
-    ESTRUCTURA.forEach(c => c.categorias.forEach(k => k.variables.forEach(v => ids.add(v[0] + '|' + v[2]))));
-    ids.forEach(key => {
-      const [id, patron] = key.split('|');
-      const s = hash(id);
-      const a1 = 3 + s * 9, a2 = 4 + (1 - s) * 11, f = s * 6.28;
-      const arr = new Float32Array(nx * ny);
-      for (let j = 0; j < ny; j++) {
-        const lat = j / ny;
-        for (let i = 0; i < nx; i++) {
-          const k = j * nx + i;
-          if (!grid.mask[k]) continue;
-          const t = grid.t[k] / 255;
-          const ruido = 0.5 + 0.5 * Math.sin(a1 * i / nx * 6.28 + f) * Math.cos(a2 * lat * 6.28 + f * 0.7);
-          let base;
-          switch (patron) {
-            case 'bosque': base = t; break;
-            case 'bosque_inv': base = 0.15 + 0.85 * t * (0.6 + 0.4 * lat); break;
-            case 'ciudad': base = Math.max(0, 1 - t * 2.2); break;
-            case 'borde': base = Math.max(0, 1 - Math.abs(t - 0.22) * 4); break;
-            case 'pendiente': base = Math.max(0, 1 - Math.abs(t - 0.5) * 2.4); break;
-            case 'norte': base = 1 - lat; break;
-            case 'sur': base = lat; break;
-            default: base = ruido;
-          }
-          const v = 0.72 * base + 0.28 * ruido;
-          arr[k] = 1 + Math.round(Math.min(1, Math.max(0, v)) * 4);
-        }
-      }
-      capas[id] = arr;
-    });
-    // Exposición en 0 dentro del bosque, donde no hay nada expuesto.
-    ESTRUCTURA[1].categorias.forEach(c => c.variables.forEach(v => {
-      const arr = capas[v[0]];
-      for (let k = 0; k < arr.length; k++) if (grid.mask[k] && grid.t[k] / 255 > 0.72) arr[k] = 0;
-    }));
+  async function cargar(base) {
+    if (grid) return grid;
+    const b = base || '';
+    const [meta, crudo] = await Promise.all([
+      fetch(b + 'data/capas.json?v=1').then(r => r.json()),
+      fetch(b + 'data/capas.bin.gz?v=1').then(descomprimir)
+    ]);
+    const n = meta.nx * meta.ny, bytesMascara = Math.ceil(n / 8);
+    const mask = new Uint8Array(n), indices = new Uint32Array(meta.validas), posicion = new Int32Array(n).fill(-1);
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      if (crudo[i >> 3] & (128 >> (i & 7))) { mask[i] = 1; posicion[i] = k; indices[k++] = i; }
+    }
+    let p = bytesMascara;
+    meta.capas.forEach(id => { capas[id] = crudo.subarray(p, p + meta.validas); p += meta.validas; });
+    grid = { ...meta, mask, indices, posicion };
+    return grid;
   }
 
   function pesosIguales() {
@@ -152,57 +82,59 @@
     return p;
   }
 
+  // Convierte los valores de los deslizadores (0 a 10) en pesos que suman 1.
   function normalizar(obj) {
-    const total = Object.values(obj).reduce((a, b) => a + b, 0);
+    const claves = Object.keys(obj);
+    const total = claves.reduce((a, k) => a + obj[k], 0);
     const out = {};
-    Object.keys(obj).forEach(k => { out[k] = total > 0 ? obj[k] / total : 1 / Object.keys(obj).length; });
+    claves.forEach(k => { out[k] = total > 0 ? obj[k] / total : 1 / claves.length; });
     return out;
   }
 
-  function mapaCategoria(cat, pesos) {
-    const n = grid.nx * grid.ny;
-    const out = new Float32Array(n);
-    const w = normalizar(pesos.variables[cat.id]);
-    cat.variables.forEach(v => {
-      const capa = capas[v[0]], wi = w[v[0]];
+  // Suma ponderada de capas: valores = { id: peso sin normalizar }.
+  function sumaPonderada(valores) {
+    const w = normalizar(valores);
+    const out = new Float32Array(grid.validas);
+    Object.keys(w).forEach(id => {
+      const wi = w[id], capa = capas[id];
       if (!wi) return;
-      for (let k = 0; k < n; k++) out[k] += wi * capa[k];
+      for (let k = 0; k < out.length; k++) out[k] += wi * capa[k];
     });
     return out;
   }
 
+  // Se guardan los mapas de categoría para recalcular solo lo que cambia.
+  const memoria = new Map();
+  function mapaCategoria(cat, pesos) {
+    const firma = cat.id + JSON.stringify(pesos.variables[cat.id]);
+    if (memoria.has(cat.id) && memoria.get(cat.id).firma === firma) return memoria.get(cat.id).mapa;
+    const mapa = sumaPonderada(pesos.variables[cat.id]);
+    memoria.set(cat.id, { firma, mapa });
+    return mapa;
+  }
+
   function mapaComponente(comp, pesos) {
-    const n = grid.nx * grid.ny;
-    const out = new Float32Array(n);
     const sub = {};
     comp.categorias.forEach(c => { sub[c.id] = pesos.categorias[c.id]; });
     const w = normalizar(sub);
+    const out = new Float32Array(grid.validas);
     comp.categorias.forEach(c => {
       if (!w[c.id]) return;
-      const m = mapaCategoria(c, pesos);
-      for (let k = 0; k < n; k++) out[k] += w[c.id] * m[k];
+      const m = mapaCategoria(c, pesos), wi = w[c.id];
+      for (let k = 0; k < out.length; k++) out[k] += wi * m[k];
     });
     return out;
   }
 
   function calcular(pesos) {
     const [A, E, V] = ESTRUCTURA.map(c => mapaComponente(c, pesos));
-    const n = A.length, R = new Float32Array(n);
-    for (let k = 0; k < n; k++) R[k] = Math.cbrt(A[k] * E[k] * V[k]);
+    const R = new Float32Array(A.length);
+    for (let k = 0; k < R.length; k++) R[k] = Math.cbrt(A[k] * E[k] * V[k]);
     return { A, E, V, R };
   }
 
-  async function cargar(base) {
-    if (grid) return grid;
-    const r = await fetch((base || '') + 'data/grid.json');
-    const g = await r.json();
-    grid = { ...g, mask: b64(g.mask), t: b64(g.t) };
-    crearCapas();
-    return grid;
-  }
-
   window.Modelo = {
-    ESTRUCTURA, cargar, calcular, mapaCategoria, mapaComponente, pesosIguales,
+    ESTRUCTURA, NOMBRES, cargar, calcular, mapaCategoria, mapaComponente, sumaPonderada, normalizar, pesosIguales,
     capa: id => capas[id], get grid() { return grid; }
   };
 })();

@@ -1,10 +1,14 @@
 (async function () {
   const el = document.getElementById('mapa-recorrido');
   if (!el) return;
-  const vista = await Mapa.crear(el, { modo: '3d', etiqueta: 'Riesgo' });
-  vista.mapa.dragPan.disable(); vista.mapa.dragRotate.disable(); vista.mapa.touchZoomRotate.disable(); vista.mapa.doubleClickZoom.disable(); vista.mapa.keyboard.disable();
-  const r = Modelo.calcular(Modelo.pesosIguales());
-  const nombres = { A: 'Amenaza', E: 'Exposición', V: 'Vulnerabilidad', R: 'Riesgo' };
+  const vista = await Mapa.crear(el, { modo: '3d', etiqueta: 'Valor' });
+  ['dragPan', 'dragRotate', 'touchZoomRotate', 'doubleClickZoom', 'keyboard'].forEach(h => vista.mapa[h].disable());
+  // Cada paso muestra una sola capa real como ejemplo; el riesgo del último paso usa solo esas tres capas.
+  const A = Modelo.capa('A01'), E = Modelo.capa('E01'), V = Modelo.capa('V07');
+  const R = new Float32Array(A.length);
+  for (let k = 0; k < R.length; k++) R[k] = Math.cbrt(A[k] * E[k] * V[k]);
+  const capas = { A, E, V, R };
+  const etiquetas = { A: 'Tipo de combustible', E: 'Densidad poblacional', V: 'Pobreza (IPM)', R: 'Riesgo de ejemplo' };
   const pasos = [...document.querySelectorAll('.paso[data-paso]')];
   let actual = null;
   function activar(paso) {
@@ -12,8 +16,8 @@
     if (id === actual) return;
     actual = id;
     pasos.forEach(p => p.classList.toggle('activo', p === paso));
-    vista.etiqueta(nombres[id]);
-    vista.pintar(r[id], true);
+    vista.etiqueta(etiquetas[id]);
+    vista.pintar(capas[id], true);
     vista.volar(paso.dataset.vista);
     Mapa.leyenda(document.getElementById('leyenda-recorrido'), id === 'E' || id === 'R');
   }

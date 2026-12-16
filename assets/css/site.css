@@ -302,3 +302,4 @@ details.categoria .controles-variables { display: grid; gap: 10px; padding-botto
 @keyframes niebla { from { transform: translateX(-60px); } to { transform: translateX(80px); } }
 
 .paisaje { display: block; width: 100%; height: clamp(150px, 18vw, 260px); }
+.paso .paso-capa { font-size: 15px; color: var(--retamo); margin-top: 14px; }

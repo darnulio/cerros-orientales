@@ -36,7 +36,7 @@
   async function crear(el, opciones) {
     const op = Object.assign({ base: '', modo: '2d', orbita: false, cambiarModo: false, etiqueta: 'Valor' }, opciones);
     const grid = await Modelo.cargar(op.base);
-    const sur = grid.north - grid.ny * grid.res, este = grid.west + grid.nx * grid.res;
+    const sur = grid.north - grid.ny * grid.dy, este = grid.west + grid.nx * grid.dx;
     const esquinas = [[grid.west, grid.north], [este, grid.north], [este, sur], [grid.west, sur]];
 
     if (!webglDisponible()) {
@@ -59,7 +59,7 @@
           grisRef: { type: 'raster', tiles: [ESRI + 'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 16 },
           satelite: { type: 'raster', tiles: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Imagen &copy; Esri, Maxar, Earthstar Geographics' },
           relieve: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Relieve: Mapzen, AWS Terrain Tiles' },
-          resultado: { type: 'image', url: canvas.toDataURL(), coordinates: esquinas },
+          resultado: { type: 'canvas', canvas, coordinates: esquinas, animate: true },
           area: { type: 'geojson', data: geo }
         },
         layers: [
@@ -123,37 +123,42 @@
     el.appendChild(globo);
     mapa.on('mousemove', e => {
       if (!valoresActuales) return;
-      const i = Math.floor((e.lngLat.lng - grid.west) / grid.res), j = Math.floor((grid.north - e.lngLat.lat) / grid.res);
-      if (i < 0 || j < 0 || i >= grid.nx || j >= grid.ny || !grid.mask[j * grid.nx + i]) { globo.hidden = true; return; }
-      const v = valoresActuales[j * grid.nx + i], c = clase(v);
+      const i = Math.floor((e.lngLat.lng - grid.west) / grid.dx), j = Math.floor((grid.north - e.lngLat.lat) / grid.dy);
+      const pos = (i < 0 || j < 0 || i >= grid.nx || j >= grid.ny) ? -1 : grid.posicion[j * grid.nx + i];
+      if (pos < 0) { globo.hidden = true; return; }
+      const v = valoresActuales[pos], c = clase(v);
       globo.innerHTML = `<span class="globo-muestra" style="background:${c < 0 ? '#CDD4CB' : RAMPA[c]}"></span><strong>${etiqueta}:</strong> ${c < 0 ? 'nada expuesto' : CLASES[c].toLowerCase()} <span class="globo-num">${v.toFixed(1).replace('.', ',')}</span>`;
       globo.style.transform = `translate(${e.point.x + 14}px, ${e.point.y + 14}px)`;
       globo.hidden = false;
     });
     mapa.on('mouseout', () => { globo.hidden = true; });
 
+    // La capa de resultados es un canvas: se redibuja y MapLibre lo sube a la GPU solo cuando cambia.
+    const d = img.data;
+    function refrescar() {
+      const fuente = mapa.getSource('resultado');
+      fuente.play();
+      mapa.once('render', () => fuente.pause());
+      mapa.triggerRepaint();
+    }
     function pintar(valores, suave) {
       valoresActuales = valores;
-      const d = img.data, cuenta = [0, 0, 0, 0, 0, 0];
-      let total = 0;
+      const cuenta = [0, 0, 0, 0, 0, 0], ind = grid.indices;
+      d.fill(0);
       for (let k = 0; k < valores.length; k++) {
-        const p = k * 4;
-        if (!grid.mask[k]) { d[p + 3] = 0; continue; }
-        total++;
-        const c = clase(valores[k]);
+        const p = ind[k] * 4, c = clase(valores[k]);
         if (c < 0) { d[p] = CERO[0]; d[p + 1] = CERO[1]; d[p + 2] = CERO[2]; d[p + 3] = CERO[3]; cuenta[5]++; continue; }
         const rgb = RGB[c];
         d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
         cuenta[c]++;
       }
-      ctx.putImageData(img, 0, 0);
-      const url = canvas.toDataURL();
-      const fuente = mapa.getSource('resultado');
+      const total = valores.length;
       if (suave && !QUIETO) {
         mapa.setPaintProperty('resultado', 'raster-opacity', 0.1);
-        setTimeout(() => { fuente.updateImage({ url, coordinates: esquinas }); mapa.setPaintProperty('resultado', 'raster-opacity', OPACIDAD); }, 260);
+        setTimeout(() => { ctx.putImageData(img, 0, 0); refrescar(); mapa.setPaintProperty('resultado', 'raster-opacity', OPACIDAD); }, 260);
       } else {
-        fuente.updateImage({ url, coordinates: esquinas });
+        ctx.putImageData(img, 0, 0);
+        refrescar();
       }
       return { cuenta, total };
     }

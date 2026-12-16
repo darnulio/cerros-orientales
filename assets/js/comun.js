@@ -37,3 +37,21 @@
   todos();
   new MutationObserver(todos).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Cada deslizador muestra el peso real que le toca dentro de su grupo (suman 100 %).
+(function () {
+  function grupo(nombre) {
+    const ins = [...document.querySelectorAll(`input[type=range][data-grupo="${nombre}"]`)];
+    const total = ins.reduce((a, i) => a + Number(i.value), 0);
+    ins.forEach(i => {
+      const out = document.querySelector(`output[for="${i.id}"]`);
+      if (!out) return;
+      const pct = total > 0 ? Number(i.value) / total * 100 : 100 / ins.length;
+      out.textContent = (Math.round(pct * 10) / 10).toString().replace('.', ',') + ' %';
+    });
+  }
+  function todos() { new Set([...document.querySelectorAll('input[type=range][data-grupo]')].map(i => i.dataset.grupo)).forEach(grupo); }
+  document.addEventListener('input', e => { if (e.target.matches('input[type=range][data-grupo]')) grupo(e.target.dataset.grupo); });
+  window.actualizarPorcentajes = todos;
+  todos();
+})();

@@ -6,14 +6,14 @@
   let ver = 'R';
   const nombres = { R: 'riesgo alto o muy alto', A: 'amenaza alta o muy alta', E: 'exposición alta o muy alta', V: 'vulnerabilidad de borde alta o muy alta' };
 
-  function control(id, texto, valor, alCambiar) {
+  function control(id, texto, valor, alCambiar, grupoId) {
     const div = document.createElement('div');
     div.className = 'control';
-    div.innerHTML = `<div class="control-fila"><label for="${id}"></label><output for="${id}"></output></div><input id="${id}" type="range" min="0" max="10" step="1">`;
+    div.innerHTML = `<div class="control-fila"><label for="${id}"></label><output for="${id}"></output></div><input id="${id}" type="range" min="0" max="10" step="1" data-grupo="${grupoId}">`;
     div.querySelector('label').textContent = texto;
-    const input = div.querySelector('input'), out = div.querySelector('output');
-    input.value = valor; out.textContent = valor + ' de 10';
-    input.addEventListener('input', () => { out.textContent = input.value + ' de 10'; alCambiar(Number(input.value)); });
+    const input = div.querySelector('input');
+    input.value = valor;
+    input.addEventListener('input', () => alCambiar(Number(input.value)));
     return div;
   }
 
@@ -30,7 +30,7 @@
       cuerpo.className = 'componente-cuerpo';
       const st = document.createElement('p'); st.className = 'subtitulo'; st.textContent = 'Peso de cada categoría';
       cuerpo.appendChild(st);
-      comp.categorias.forEach(c => cuerpo.appendChild(control('c-' + c.id, c.nombre, pesos.categorias[c.id], v => { pesos.categorias[c.id] = v; pedir(); })));
+      comp.categorias.forEach(c => cuerpo.appendChild(control('c-' + c.id, c.nombre, pesos.categorias[c.id], v => { pesos.categorias[c.id] = v; pedir(); }, 'comp-' + comp.id)));
       const st2 = document.createElement('p'); st2.className = 'subtitulo'; st2.textContent = 'Capas dentro de cada categoría';
       cuerpo.appendChild(st2);
       comp.categorias.forEach(c => {
@@ -41,13 +41,14 @@
         dc.appendChild(s);
         const caja = document.createElement('div'); caja.className = 'controles-variables';
         if (c.variables.length === 1) { const p = document.createElement('p'); p.className = 'nota'; p.textContent = 'Una sola capa: su mapa es la capa tal cual.'; caja.appendChild(p); }
-        else c.variables.forEach(v => caja.appendChild(control('v-' + c.id + '-' + v[0], v[1], pesos.variables[c.id][v[0]], x => { pesos.variables[c.id][v[0]] = x; pedir(); })));
+        else c.variables.forEach(v => caja.appendChild(control('v-' + c.id + '-' + v[0], v[1], pesos.variables[c.id][v[0]], x => { pesos.variables[c.id][v[0]] = x; pedir(); }, 'cat-' + c.id)));
         dc.appendChild(caja);
         cuerpo.appendChild(dc);
       });
       det.appendChild(cuerpo);
       panel.appendChild(det);
     });
+    if (window.actualizarPorcentajes) window.actualizarPorcentajes();
   }
 
   let pendiente = false;
