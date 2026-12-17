@@ -1,12 +1,14 @@
 /* Mapas con MapLibre: vista plana (2D) o cerros en relieve (3D) con la capa de resultados encima. */
 (function () {
-  const RAMPA = ['#FFF1BF', '#F9C74F', '#F3722C', '#C8302C', '#6A1B2A'];
-  const CLASES = ['Muy baja', 'Baja', 'Media', 'Alta', 'Muy alta'];
+  // Escala de verde a rojo de las salidas gráficas (muy bajo a muy alto). Para cambiar los colores, solo se editan estos cinco.
+  const RAMPA = ['#1A9641', '#A6D96A', '#FFFFBF', '#FDAE61', '#D7191C'];
+  const CLASES = ['Muy bajo', 'Bajo', 'Medio', 'Alto', 'Muy alto'];
+  const RANGOS = ['1 a 1,8', '1,8 a 2,6', '2,6 a 3,4', '3,4 a 4,2', '4,2 a 5'];
   const CERO = [205, 212, 203, 140];
   const RGB = RAMPA.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
   const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-  const OPACIDAD = 0.8;
+  const OPACIDAD = 0.7;
 
   // Cortes de intervalos iguales entre 1 y 5, como en la tesis.
   function clase(v) {
@@ -182,10 +184,10 @@
 
   function leyenda(el, conCero) {
     let html = '<ul class="leyenda-lista">';
-    CLASES.forEach((n, i) => { html += `<li><span class="muestra" style="background:${RAMPA[i]}"></span>${n}</li>`; });
-    if (conCero) html += '<li><span class="muestra muestra-cero"></span>Nada expuesto</li>';
+    CLASES.forEach((n, i) => { html += `<li><span class="muestra" style="background:${RAMPA[i]}"></span>${n} <span class="rango">(${RANGOS[i]})</span></li>`; });
+    if (conCero) html += '<li><span class="muestra muestra-cero"></span>Nada expuesto <span class="rango">(0)</span></li>';
     el.innerHTML = html + '</ul>';
   }
 
-  window.Mapa = { crear, leyenda, RAMPA, CLASES };
+  window.Mapa = { crear, leyenda, RAMPA, CLASES, RANGOS };
 })();
