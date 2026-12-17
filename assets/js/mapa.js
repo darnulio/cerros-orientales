@@ -61,7 +61,7 @@
           grisRef: { type: 'raster', tiles: [ESRI + 'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 16 },
           satelite: { type: 'raster', tiles: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Imagen &copy; Esri, Maxar, Earthstar Geographics' },
           relieve: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Relieve: Mapzen, AWS Terrain Tiles' },
-          resultado: { type: 'canvas', canvas, coordinates: esquinas, animate: true },
+          resultado: { type: 'image', url: canvas.toDataURL(), coordinates: esquinas },
           area: { type: 'geojson', data: geo }
         },
         layers: [
@@ -137,15 +137,20 @@
 
     // La capa de resultados es un canvas: se redibuja y MapLibre lo sube a la GPU solo cuando cambia.
     const d = img.data;
-    // Mientras se mueve un deslizador el canvas queda "en reproducción" y se vuelve a subir en cada cuadro;
-    // un momento después de soltarlo se pausa para no gastar batería.
-    let pausa = null;
+    // La capa de resultados se dibuja en un canvas y se entrega al mapa como imagen.
+    // Si llega un cambio mientras se prepara la imagen anterior, se dibuja solo el más reciente.
+    let ocupado = false, otraVez = false, urlAnterior = null;
     function refrescar() {
-      const fuente = mapa.getSource('resultado');
-      fuente.play();
-      mapa.triggerRepaint();
-      clearTimeout(pausa);
-      pausa = setTimeout(() => { mapa.triggerRepaint(); requestAnimationFrame(() => fuente.pause()); }, 400);
+      if (ocupado) { otraVez = true; return; }
+      ocupado = true;
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        mapa.getSource('resultado').updateImage({ url, coordinates: esquinas });
+        if (urlAnterior) setTimeout(u => URL.revokeObjectURL(u), 2000, urlAnterior);
+        urlAnterior = url;
+        ocupado = false;
+        if (otraVez) { otraVez = false; refrescar(); }
+      });
     }
     function pintar(valores, suave) {
       valoresActuales = valores;
@@ -188,8 +193,8 @@
 
   function leyenda(el, conCero) {
     let html = '<ul class="leyenda-lista">';
-    CLASES.forEach((n, i) => { html += `<li><span class="muestra" style="background:${RAMPA[i]}"></span>${n} <span class="rango">(${RANGOS[i]})</span></li>`; });
-    if (conCero) html += '<li><span class="muestra muestra-cero"></span>Nada expuesto <span class="rango">(0)</span></li>';
+    CLASES.forEach((n, i) => { html += `<li><span class="muestra" style="background:${RAMPA[i]}">${i + 1}</span>${n}</li>`; });
+    if (conCero) html += '<li><span class="muestra muestra-cero">0</span>Nada expuesto</li>';
     el.innerHTML = html + '</ul>';
   }
 
