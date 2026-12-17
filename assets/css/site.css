@@ -243,20 +243,17 @@ details.categoria .controles-variables { display: grid; gap: 10px; padding-botto
 .paso p { font-size: 20px; margin-top: 18px; color: #DCE8DF; }
 .paso .paso-num { font-family: var(--titulo); font-weight: 700; font-size: 16px; color: var(--retamo); margin: 0 0 12px; }
 @media (max-width: 860px) {
-  .recorrido { grid-template-columns: minmax(0, 1fr); }
-  .recorrido-mapa { grid-column: 1; height: 60svh; top: 0; }
-  .recorrido-pasos { grid-column: 1; grid-row: 2; margin-top: -60svh; position: relative; z-index: 2; pointer-events: none; }
-  .paso { min-height: 90svh; justify-content: flex-end; padding-bottom: 12svh; margin: 0; opacity: 1; }
-  .paso > * { pointer-events: auto; }
-  .paso-intro { justify-content: flex-start; padding-top: 62svh; }
-  .paso:not(.paso-intro) { background: none; }
-  .paso:not(.paso-intro) > h3, .paso:not(.paso-intro) > p { background: var(--tinta); }
-  .paso:not(.paso-intro) { padding-inline: 0; }
-  .paso:not(.paso-intro) h3 { padding: 18px 20px 0; border-radius: 16px 16px 0 0; margin: 0; }
-  .paso:not(.paso-intro) .paso-num { padding: 18px 20px 0; margin: 0; border-radius: 16px 16px 0 0; }
-  .paso:not(.paso-intro) .paso-num + h3 { border-radius: 0; padding-top: 8px; }
-  .paso:not(.paso-intro) p:last-child { padding: 0 20px 20px; margin: 0; border-radius: 0 0 16px 16px; padding-top: 12px; }
-  .recorrido-leyenda { bottom: auto; top: 12px; left: 12px; }
+  .recorrido { display: block; }
+  .recorrido-mapa { position: sticky; top: 0; height: 55svh; z-index: 1; border-bottom: 3px solid var(--retamo); }
+  .recorrido-pasos { padding: 0 20px; position: relative; z-index: 0; }
+  .paso { min-height: 75svh; max-width: none; margin: 0; padding: 32px 0; justify-content: flex-start; opacity: 1; }
+  .paso-intro { min-height: 45svh; }
+  .paso h2 { font-size: 36px; }
+  .paso h3 { font-size: 38px; }
+  .paso p { font-size: 18px; }
+  .recorrido-leyenda { left: 8px; right: 8px; bottom: 8px; top: auto; padding: 6px 8px; max-width: none; }
+  .recorrido-leyenda .leyenda-lista { font-size: 12px; gap: 4px 10px; }
+  .recorrido-leyenda .muestra { min-width: 18px; height: 16px; font-size: 11px; }
 }
 
 /* Fauna y flora */
@@ -307,3 +304,5 @@ details.categoria .controles-variables { display: grid; gap: 10px; padding-botto
 
 .explora { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; }
 @media (max-width: 860px) { .explora { grid-template-columns: minmax(0, 1fr); } }
+
+#mapa-recorrido .maplibregl-ctrl-top-left { display: none; }

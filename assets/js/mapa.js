@@ -95,14 +95,17 @@
       mapa.setLayoutProperty('sombras', 'visibility', tres ? 'visible' : 'none');
       mapa.setTerrain(tres ? { source: 'relieve', exaggeration: 1.6 } : null);
       if (tres) {
-        if (animar && !QUIETO) mapa.easeTo({ ...VISTAS.todo, duration: 1400 }); else mapa.jumpTo(VISTAS.todo);
+        const v = el.clientWidth < 600 ? { ...VISTAS.todo, zoom: VISTAS.todo.zoom - 1.4, pitch: 45 } : VISTAS.todo;
+        if (animar && !QUIETO) mapa.easeTo({ ...v, duration: 1400 }); else mapa.jumpTo(v);
       } else {
         mapa.fitBounds([[grid.west, sur], [este, grid.north]], { padding: 16, pitch: 0, bearing: 0, duration: animar && !QUIETO ? 900 : 0 });
       }
     }
 
     function volar(nombre) {
-      const v = VISTAS[nombre] || VISTAS.todo;
+      let v = VISTAS[nombre] || VISTAS.todo;
+      // En pantallas angostas se aleja la cámara y se inclina menos, para que el mapa quepa.
+      if (el.clientWidth < 600) v = { ...v, zoom: v.zoom - 1.7, pitch: Math.min(v.pitch, 48) };
       if (QUIETO) mapa.jumpTo(v); else mapa.flyTo({ ...v, duration: 2200 });
     }
 
