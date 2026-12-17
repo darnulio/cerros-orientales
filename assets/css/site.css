@@ -304,3 +304,6 @@ details.categoria .controles-variables { display: grid; gap: 10px; padding-botto
 
 .paisaje { display: block; width: 100%; height: clamp(150px, 18vw, 260px); }
 .paso .paso-capa { font-size: 15px; color: var(--retamo); margin-top: 14px; }
+
+.explora { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+@media (max-width: 860px) { .explora { grid-template-columns: minmax(0, 1fr); } }
