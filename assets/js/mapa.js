@@ -137,11 +137,15 @@
 
     // La capa de resultados es un canvas: se redibuja y MapLibre lo sube a la GPU solo cuando cambia.
     const d = img.data;
+    // Mientras se mueve un deslizador el canvas queda "en reproducción" y se vuelve a subir en cada cuadro;
+    // un momento después de soltarlo se pausa para no gastar batería.
+    let pausa = null;
     function refrescar() {
       const fuente = mapa.getSource('resultado');
       fuente.play();
-      mapa.once('render', () => fuente.pause());
       mapa.triggerRepaint();
+      clearTimeout(pausa);
+      pausa = setTimeout(() => { mapa.triggerRepaint(); requestAnimationFrame(() => fuente.pause()); }, 400);
     }
     function pintar(valores, suave) {
       valoresActuales = valores;
