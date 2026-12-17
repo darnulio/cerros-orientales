@@ -4,7 +4,7 @@
   const panel = document.getElementById('panel');
   let pesos = Modelo.pesosIguales();
   let ver = 'R';
-  const nombres = { R: 'riesgo alto o muy alto', A: 'amenaza alta o muy alta', E: 'exposición alta o muy alta', V: 'vulnerabilidad de borde alta o muy alta' };
+  const nombres = { R: 'riesgo', A: 'amenaza', E: 'exposición', V: 'vulnerabilidad de borde' };
 
   function control(id, texto, valor, alCambiar, grupoId) {
     const div = document.createElement('div');
@@ -59,7 +59,7 @@
     const { cuenta, total } = vista.pintar(r[ver], suave === true);
     Mapa.leyenda(document.getElementById('leyenda'), ver === 'E' || ver === 'R');
     const alto = Math.round((cuenta[3] + cuenta[4]) / total * 100);
-    document.getElementById('resumen').innerHTML = `Con tus pesos, <strong>${alto} %</strong> del área queda con ${nombres[ver]}.`;
+    document.getElementById('resumen').innerHTML = `Con tus pesos, <strong>${alto} %</strong> del área queda con ${nombres[ver]} en categoría alta o muy alta.`;
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
 

@@ -1,8 +1,8 @@
 /* Mapas con MapLibre: vista plana (2D) o cerros en relieve (3D) con la capa de resultados encima. */
 (function () {
   // Escala de verde a rojo de las salidas gráficas (muy bajo a muy alto). Para cambiar los colores, solo se editan estos cinco.
-  const RAMPA = ['#1A9641', '#A6D96A', '#FFFFBF', '#FDAE61', '#D7191C'];
-  const CLASES = ['Muy bajo', 'Bajo', 'Medio', 'Alto', 'Muy alto'];
+  const RAMPA = ['#00B050', '#92D050', '#FFFF00', '#ED7D31', '#FF0000'];
+  const CLASES = ['Muy baja', 'Baja', 'Moderada', 'Alta', 'Muy alta'];
   const RANGOS = ['1 a 1,8', '1,8 a 2,6', '2,6 a 3,4', '3,4 a 4,2', '4,2 a 5'];
   const CERO = [205, 212, 203, 140];
   const RGB = RAMPA.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
