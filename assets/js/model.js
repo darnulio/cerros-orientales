@@ -57,8 +57,8 @@
     if (grid) return grid;
     const b = base || '';
     const [meta, crudo] = await Promise.all([
-      fetch(b + 'data/capas.json?v=1').then(r => r.json()),
-      fetch(b + 'data/capas.bin.gz?v=1').then(descomprimir)
+      fetch(b + 'data/capas.json?v=2').then(r => r.json()),
+      fetch(b + 'data/capas.bin.gz?v=2').then(descomprimir)
     ]);
     const n = meta.nx * meta.ny, bytesMascara = Math.ceil(n / 8);
     const mask = new Uint8Array(n), indices = new Uint32Array(meta.validas), posicion = new Int32Array(n).fill(-1);
