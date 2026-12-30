@@ -57,7 +57,7 @@
     const r = Modelo.calcular(pesos);
     vista.etiqueta(titulos[ver]);
     const { cuenta, total } = vista.pintar(r[ver], suave === true);
-    Mapa.leyenda(document.getElementById('leyenda'), ver === 'E' || ver === 'R');
+    Mapa.leyenda(document.getElementById('leyenda'), ver === 'R' ? 'Sin riesgo para personas' : ver === 'E');
     const alto = Math.round((cuenta[3] + cuenta[4]) / total * 100);
     document.getElementById('resumen').innerHTML = `Con tus pesos, <strong>${alto} %</strong> del área queda con ${nombres[ver]} en categoría alta o muy alta.`;
   }

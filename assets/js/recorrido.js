@@ -19,7 +19,7 @@
     vista.etiqueta(etiquetas[id]);
     vista.pintar(capas[id], true);
     vista.volar(paso.dataset.vista);
-    Mapa.leyenda(document.getElementById('leyenda-recorrido'), id === 'E' || id === 'R');
+    Mapa.leyenda(document.getElementById('leyenda-recorrido'), id === 'R' ? 'Sin riesgo para personas' : id === 'E');
   }
   activar(pasos[0]);
   if (window.ScrollTrigger) {

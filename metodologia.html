@@ -11,7 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/vendor/lenis/lenis.css">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=16">
+<link rel="stylesheet" href="assets/css/site.css?v=17">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -42,13 +42,20 @@
 <p>En la página "Explora el modelo" puedes poner tus propios pesos. Eso no cambia el resultado oficial: sirve para ver qué zonas quedan en riesgo alto con casi cualquier combinación y cuáles dependen de lo que cada quien considera importante.</p>
 <h2>Algunas reglas del modelo</h2>
 <ul>
-<li>La exposición va de 0 a 5. Donde no hay nada expuesto vale 0, y entonces el riesgo también es 0.</li>
+<li>La exposición va de 0 a 5. Donde no hay nada expuesto vale 0, y ahí el mapa marca el lugar como sin riesgo para personas.</li>
 <li>Los mapas se dividen en cinco clases de igual tamaño, de muy baja a muy alta, para poder compararlos entre sí.</li>
 <li>La pendiente y la densidad de construcciones aparecen en dos componentes porque cumplen dos papeles distintos. En cada uno se califican según el papel que cumplen.</li>
 <li>En vulnerabilidad ninguna capa vale 0: donde no hay nada que evaluar, el valor es 1.</li>
 </ul>
-<h2>Sobre los datos de esta página</h2>
-<p>La página "Explora el modelo" usa las 50 capas de la investigación, pasadas a celdas de 20 m para que carguen rápido. Los mapas oficiales de la tesis se hicieron con celdas de 5 m, así que en los bordes puede haber pequeñas diferencias.</p>
+<h2 id="esta-pagina">La página Explora el modelo es una versión para aprender</h2>
+<p>En "Explora el modelo" las capas se combinan con una suma ponderada: cada capa se multiplica por el peso que tú le das y los resultados se suman. Es la forma más sencilla de ver cómo cambia el mapa cuando algo pesa más o menos.</p>
+<p>Los mapas oficiales de la tesis se calcularon de otra manera, con tres ajustes que esta página no hace:</p>
+<ul>
+<li>Se usó una media ponderada ordenada (WOWA). Mantiene los pesos del sondeo, pero en cada celda les da un poco más de peso a las calificaciones altas, para que un combustible muy cargado no se pierda en el promedio.</li>
+<li>La exposición se calculó solo con lo que de verdad hay en cada lugar. Un jardín infantil cuenta como muy expuesto aunque a su lado no haya un colegio ni un centro de salud.</li>
+<li>Antes de calcular el riesgo, cada componente se comparó con el resto del área de estudio, para que la amenaza, la exposición y la vulnerabilidad pesen parecido.</li>
+</ul>
+<p>Además, aquí las capas están en celdas de 20 m para que carguen rápido, y los mapas oficiales usan celdas de 5 m. Por todo esto, el mapa que armes no va a coincidir con el de la tesis. Para ver el resultado oficial, entra a "La investigación".</p>
 </div>
 </section>
 </main>
@@ -61,6 +68,6 @@
 <script src="assets/vendor/gsap/gsap.min.js"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis/lenis.min.js"></script>
-<script src="assets/js/comun.js?v=16"></script>
+<script src="assets/js/comun.js?v=17"></script>
 </body>
 </html>

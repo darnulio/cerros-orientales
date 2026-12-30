@@ -197,7 +197,7 @@
   function leyenda(el, conCero) {
     let html = '<ul class="leyenda-lista">';
     CLASES.forEach((n, i) => { html += `<li><span class="muestra" style="background:${RAMPA[i]}">${i + 1}</span>${n}</li>`; });
-    if (conCero) html += '<li><span class="muestra muestra-cero">0</span>Nada expuesto</li>';
+    if (conCero) html += '<li><span class="muestra muestra-cero">0</span>' + (typeof conCero === 'string' ? conCero : 'Sin exposición') + '</li>';
     el.innerHTML = html + '</ul>';
   }
 
